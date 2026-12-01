@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Jupiter Klassenübersicht</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bungee&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#f7f2e6;--card:#fffdf7;--ink:#1f1a14;--soft:#6b5d4b;--line:#ddd3c2;--red:#c2551b;--blue:#6a4fd8;--ok:#2f9e5f;--empty:#ece4d4}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1410;--card:#241b15;--ink:#f4efe6;--soft:#c9bfae;--line:#4a3a2a;--blue:#6f95f0;--ok:#4cc07f;--empty:#3a2c20}}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px);max-width:1340px;margin:0 auto}
+h1{font:400 clamp(30px,4.4vw,46px)/1.05 Bungee,"Atkinson Hyperlegible",sans-serif;color:var(--red);margin:0 0 8px}
+h2{font-size:20px;margin:0 0 8px}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.lead{color:var(--soft);margin:0 0 16px;max-width:60ch}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.stat b{display:block;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{color:var(--soft);font-size:14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+textarea,input,select{font:16px "Atkinson Hyperlegible",sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:8px 10px}
+textarea{width:100%;min-height:80px;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace}
+.row{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:10px}
+button{font:700 15px "Atkinson Hyperlegible",sans-serif;border-radius:10px;padding:9px 16px;min-height:42px;cursor:pointer;border:2px solid var(--red);background:var(--red);color:#fff}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.msg{font-size:15px;margin:8px 0 0;min-height:1.5em}.msg.bad{color:var(--red)}.msg.good{color:var(--ok)}
+.live{display:inline-flex;align-items:center;gap:6px;color:var(--soft);font-size:14px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--empty)}.dot.on{background:var(--ok)}.dot.err{background:var(--red)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:22px 0 10px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 12px;text-align:start;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:14px;color:var(--soft);white-space:nowrap;cursor:pointer}
+tr:last-child td{border-bottom:0}
+.nm{font-weight:700;white-space:nowrap}.grp{color:var(--soft);font-size:13px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}.code{font:15px ui-monospace,Menlo,Consolas,monospace}
+.boxes{display:flex;gap:3px}.bx{width:18px;height:22px;border-radius:4px;background:var(--empty);flex:none}
+.bx.a.d{background:var(--red)}.bx.h.d{background:var(--blue)}.bx.k.d{background:var(--ok)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--soft);font-size:14px;margin-top:10px}
+.legend i{display:inline-block;width:12px;height:14px;border-radius:3px;vertical-align:-2px;margin-inline-end:5px}
+.empty{padding:36px 20px;text-align:center;color:var(--soft)}
+.del{background:transparent;border:0;color:var(--soft);min-height:32px;padding:4px 8px;font-size:14px}.del:hover,.del.sure{color:var(--red)}
+.tag{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:0 5px;color:var(--soft);margin-inline-start:6px}
+#lock{max-width:28em;margin:12vh auto}
+@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){th,td{padding:8px 6px}.bx{width:12px;height:18px}}
+</style>
+</head>
+<body>
+<form class="panel" id="lock" hidden>
+ <h1 style="font-size:28px">Klassenübersicht</h1>
+ <p>Bitte den Lehrer-Schlüssel eingeben. Er wird nur auf diesem Gerät gemerkt.</p>
+ <div class="row"><input id="key" type="password" autocomplete="current-password" aria-label="Lehrer-Schlüssel" style="width:14em"><button type="submit">Öffnen</button></div>
+ <p class="msg bad" id="lockmsg"></p>
+</form>
+<div class="band" id="main" hidden>
+ <div class="top">
+  <div>
+   <h1>Jupiter: Wer ist wie weit?</h1>
+   <p class="lead">Die Kinder erscheinen hier automatisch, sobald sie online spielen. Hat ein Kind seinen Code vergessen, steht er in der Tabelle neben dem Kürzel. Gespeichert sind nur Kürzel und Fortschritt. <span class="live"><span class="dot" id="dot"></span><span id="livet">verbinde …</span></span></p>
+   <div class="stats">
+    <div class="stat"><b id="sN">0</b><span>Kinder</span></div>
+    <div class="stat"><b id="sAvg">–</b><span>Ø Stationen</span></div>
+    <div class="stat"><b id="sKuer">0</b><span>Mission beschlossen</span></div>
+    <div class="stat"><b id="sAct">0</b><span>gerade aktiv</span></div>
+   </div>
+  </div>
+  <form class="panel" id="imp">
+   <h2>Codes aus dem Offline-Spiel</h2>
+   <p class="grp" style="margin:0 0 6px">Für Kinder, die die AirDrop-Datei ohne Internet spielen. Diese Einträge bleiben nur auf diesem Gerät.</p>
+   <textarea id="codes" aria-label="Codes" placeholder="MaMü: 1234 5678 9012 3456"></textarea>
+   <div class="row"><button type="submit">Übernehmen</button></div>
+   <p class="msg" id="msg" role="status"></p>
+  </form>
+ </div>
+ <div class="tools">
+  <div class="row" style="margin:0"><input id="q" type="search" placeholder="Kürzel suchen" aria-label="Kürzel suchen" style="width:12em"><button type="button" class="ghost" id="reload">Neu laden</button></div>
+  <div class="row" style="margin:0"><button type="button" class="ghost" id="copy">Tabelle kopieren</button><button type="button" class="ghost" id="out">Abmelden</button></div>
+ </div>
+ <div class="scroll"><table>
+  <thead><tr><th data-sort="n">Kürzel</th><th>Zahlencode</th><th data-sort="p">Stationen</th><th data-sort="pts">Punkte</th><th data-sort="min">Spielzeit</th><th data-sort="t">Zuletzt aktiv</th><th></th></tr></thead>
+  <tbody id="tb"><tr><td colspan="7" class="empty">Wird geladen …</td></tr></tbody>
+ </table></div>
+ <div class="legend"><span><i style="background:var(--red)"></i>Sternwarte</span><span><i style="background:var(--blue)"></i>Missionszentrale</span><span><i style="background:var(--ok)"></i>Prüfung und Finale</span><span>Reihenfolge: Sonnensystem, Lichtjahr, Fernrohr und Weltbild, Parallaxe, Spektren, Gravitation, Sternentwicklung, Astronauten-Prüfung, Missionsentscheidung</span></div>
+</div>
+<script>
+{
+const API="https://script.google.com/macros/s/AKfycbzw243pQ_86uq9Q4sFeSoiNrpxFIZBWvgpzxYLwD0aNqc9UIdH51POtS1NXGdz3D18HdA/exec",KK='jupiter-lehrer-key',LK='jupiter-lehrer-offline';
+const CHAIN=[['s1','Sonnensystem','a'],['s2','Lichtjahr','a'],['s3','Fernrohr und Weltbild','a'],['s4','Parallaxe','a'],['s5','Spektren','a'],['s6','Gravitation','h'],['s7','Sternentwicklung','h'],['test','Astronauten-Prüfung','k'],['fin','Missionsentscheidung','k']];
+const $=id=>document.getElementById(id);
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const kid=t=>String(t||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9]/g,'').slice(0,20);
+const fmtT=t=>{if(!t)return '–';const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})};
+const fmtM=m=>{m=+m||0;return m<60?m+' Min.':Math.floor(m/60)+' Std. '+(m%60)+' Min.'};
+const SID=['s1','s2','s3','s4','s5','s6','s7'];
+function decode(name,digits){const c=digits.replace(/\D/g,'');if(c.length<2)throw 0;const X=BigInt(c);if(X%97n!==1n)throw 0;let N=X/100n;
+ const t=b=>{const v=Number(N%BigInt(b));N/=BigInt(b);return v};
+ const ver=t(4);if(ver!==1)throw 0;const m=t(128),off=t(50),tb=t(2),ts=t(3),sc=t(13),fin=t(2),fp=t(7);t(4);t(2);t(2);t(2);t(128);if(N!==0n)throw 0;
+ const n=SID.filter((_,i)=>m&(1<<i)).length;if(off>7*n)throw 0;
+ const ids=[...SID.filter((_,i)=>m&(1<<i)),...(ts===2?['test']:[]),...(fin?['fin']:[])];
+ const pts=off+3*n+(tb?10:0)+(ts===2?2*sc:0)+(fin?8+2*fp:0);
+ if(kid(name).length<2)throw 0;return {n:name.trim().slice(0,40),ids,pts,min:null,t:Date.now(),code:c,off:true}}
+let live=[],offl=ls.get(LK,[]),sortK='p',sortD=-1,key=ls.get(KK,''),timer=null,lastOk=0;
+function rows(){const m=new Map();offl.forEach(r=>m.set(kid(r.n),r));live.forEach(r=>{const o=m.get(kid(r.n));if(!o||!o.off||(r.t||0)>=(o.t||0)||r.ids.length>=o.ids.length)m.set(kid(r.n),r)});return [...m.values()]}
+function render(){const q=$('q').value.trim().toLowerCase();
+ const v=rows().filter(r=>!q||r.n.toLowerCase().includes(q)).sort((a,b)=>{const x=sortK==='p'?a.ids.length:a[sortK],y=sortK==='p'?b.ids.length:b[sortK];return (x>y?1:x<y?-1:0)*(sortK==='n'?-sortD:sortD)});
+ $('sN').textContent=v.length;$('sAvg').textContent=v.length?(v.reduce((s,r)=>s+r.ids.length,0)/v.length).toLocaleString('de-DE',{maximumFractionDigits:1}):'–';
+ $('sKuer').textContent=v.filter(r=>r.ids.includes('fin')).length;$('sAct').textContent=v.filter(r=>!r.off&&Date.now()-(r.t||0)<10*60e3).length;
+ if(!v.length){$('tb').innerHTML='<tr><td colspan="7" class="empty">'+(q?'Keine Treffer.':'Noch niemand online. Sobald ein Kind spielt, erscheint es hier.')+'</td></tr>';return}
+ $('tb').innerHTML=v.map(r=>'<tr><td><span class="nm">'+esc(r.n)+'</span>'+(r.off?'<span class="tag">Code</span>':'')+'</td><td class="num code">'+esc(String(r.code||'').replace(/(\d{4})(?=\d)/g,'$1 '))+'</td><td><div class="boxes" title="'+esc(r.ids.length+' von '+CHAIN.length)+'">'+CHAIN.map(c=>'<span class="bx '+c[2]+(r.ids.includes(c[0])?' d':'')+'" title="'+esc(c[1])+'"></span>').join('')+'</div><span class="grp num">'+r.ids.length+' von '+CHAIN.length+'</span></td><td class="num">'+esc(r.pts)+'</td><td class="num">'+(r.min==null?'–':esc(fmtM(r.min)))+'</td><td class="num">'+esc(fmtT(r.t))+'</td><td><button class="del" type="button" data-del="'+esc(r.n)+'" aria-label="'+esc(r.n)+' löschen">Löschen</button></td></tr>').join('')}
+function setLive(s,t){$('dot').className='dot '+s;$('livet').textContent=t}
+async function load(){if(!key)return;try{const r=await fetch(API+'?key='+encodeURIComponent(key),{cache:'no-store'});const t=await r.text();let d;try{d=JSON.parse(t)}catch(e){d=null}
+  if(!Array.isArray(d)){if(!lastOk){ls.del(KK);key='';showLock('Der Schlüssel stimmt nicht.')}return}
+  live=d.filter(x=>x&&typeof x.n==='string').map(x=>({n:x.n,ids:Array.isArray(x.ids)?x.ids.filter(i=>CHAIN.some(c=>c[0]===i)):[],pts:+x.pts||0,min:+x.min||0,t:+x.t||0,code:String(x.code||'')}));
+  lastOk=Date.now();setLive('on','live, zuletzt '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'}));render()}
+ catch(e){setLive('err','keine Verbindung, versuche es weiter …')}}
+function start(){$('lock').hidden=true;$('main').hidden=false;render();load();clearInterval(timer);timer=setInterval(()=>{if(document.visibilityState==='visible')load()},20000)}
+function showLock(m){clearInterval(timer);$('main').hidden=true;$('lock').hidden=false;$('lockmsg').textContent=m||'';setTimeout(()=>$('key').focus(),30)}
+$('lock').addEventListener('submit',e=>{e.preventDefault();key=$('key').value.trim();if(!key)return;ls.set(KK,key);lastOk=0;start()});
+$('out').onclick=()=>{ls.del(KK);key='';live=[];showLock('')};
+$('tb').addEventListener('click',async e=>{const b=e.target.closest('[data-del]');if(!b)return;const n=b.dataset.del;
+ if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Wirklich löschen?';setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.textContent='Löschen'}},4000);return}
+ b.disabled=true;b.textContent='wird gelöscht …';offl=offl.filter(r=>kid(r.n)!==kid(n));ls.set(LK,offl);
+ try{await fetch(API,{method:'POST',mode:'no-cors',body:JSON.stringify({del:n,key})})}catch(x){}
+ live=live.filter(r=>kid(r.n)!==kid(n));render();setTimeout(load,2500)});
+$('reload').onclick=load;$('q').oninput=render;
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&key)load()});
+document.querySelectorAll('th[data-sort]').forEach(th=>th.onclick=()=>{const k=th.dataset.sort;if(sortK===k)sortD=-sortD;else{sortK=k;sortD=-1}render()});
+$('imp').addEventListener('submit',e=>{e.preventDefault();const m=$('msg');let ok=0,bad=0;
+ $('codes').value.split(/\n+/).map(l=>l.trim()).filter(Boolean).forEach(l=>{const q=l.indexOf(':');try{if(q<1)throw 0;const d=decode(l.slice(0,q),l.slice(q+1));offl=offl.filter(r=>kid(r.n)!==kid(d.n));offl.push(d);ok++}catch(x){bad++}});
+ ls.set(LK,offl);render();m.textContent=[ok?ok+' übernommen':'',bad?bad+' nicht lesbar (Format: „Kürzel: Zahlen“)':''].filter(Boolean).join(' · ');m.className='msg '+(bad&&!ok?'bad':'good');if(ok&&!bad)$('codes').value=''});
+$('copy').onclick=async()=>{const txt=['Kürzel\tStationen\t'+CHAIN.map(c=>c[1]).join('\t')+'\tPunkte\tSpielzeit (Min.)\tZuletzt aktiv\tCode'].concat(rows().map(r=>[r.n,r.ids.length,...CHAIN.map(c=>r.ids.includes(c[0])?'x':''),r.pts,r.min??'',fmtT(r.t),r.code||''].join('\t'))).join('\n');
+ try{await navigator.clipboard.writeText(txt);$('msg').textContent='Tabelle kopiert. In Excel einfügen.';$('msg').className='msg good'}catch(x){$('msg').textContent='Kopieren hat nicht geklappt.';$('msg').className='msg bad'}};
+if(key)start();else showLock('');
+}
+</script>
+</body>
+</html>
