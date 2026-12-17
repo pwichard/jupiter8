@@ -265,13 +265,26 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 
 <script>
 {
+var LP=(function(){var SALT='lp-jupiter8-v1',R=5000,K=[];(function(){var n=2,c=0;function ip(x){for(var d=2;d*d<=x;d++)if(x%d===0)return false;return true}
+function fr(x){return (x-Math.floor(x))*4294967296|0}while(c<64){if(ip(n)){K[c++]=fr(Math.pow(n,1/3))}n++}})();
+function sha(s){var b=unescape(encodeURIComponent(s)),l=b.length,w=[],H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19],i,j;
+for(i=0;i<l;i++)w[i>>2]|=b.charCodeAt(i)<<(24-(i%4)*8);w[l>>2]|=0x80<<(24-(l%4)*8);var n=((l+8)>>6)*16+16;for(i=(l>>2)+1;i<n;i++)w[i]=w[i]|0;w[n-1]=l*8;
+var W=new Array(64);for(i=0;i<n;i+=16){var a=H[0],B=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+for(j=0;j<64;j++){if(j<16)W[j]=w[i+j]|0;else{var x=W[j-15],y=W[j-2];W[j]=(((x>>>7|x<<25)^(x>>>18|x<<14)^(x>>>3))+W[j-7]+((y>>>17|y<<15)^(y>>>19|y<<13)^(y>>>10))+W[j-16])|0}
+var t1=(h+((e>>>6|e<<26)^(e>>>11|e<<21)^(e>>>25|e<<7))+((e&f)^(~e&g))+K[j]+W[j])|0,t2=(((a>>>2|a<<30)^(a>>>13|a<<19)^(a>>>22|a<<10))+((a&B)^(a&c)^(B&c)))|0;
+h=g;g=f;f=e;e=(d+t1)|0;d=c;c=B;B=a;a=(t1+t2)|0}
+H[0]=(H[0]+a)|0;H[1]=(H[1]+B)|0;H[2]=(H[2]+c)|0;H[3]=(H[3]+d)|0;H[4]=(H[4]+e)|0;H[5]=(H[5]+f)|0;H[6]=(H[6]+g)|0;H[7]=(H[7]+h)|0}
+var o='';for(i=0;i<8;i++)o+=('00000000'+(H[i]>>>0).toString(16)).slice(-8);return o}
+function nm(v){return String(v||'').toLowerCase().replace(/[^a-z0-9]/g,'')}
+function hs(v){var x=sha(SALT+'|'+nm(v));for(var i=1;i<R;i++)x=sha(x+SALT);return 'h1:'+x}
+return {h:hs,ok:function(v,st){st=String(st||'');if(!nm(v))return false;return /^h1:/.test(st)?hs(v)===st:nm(v)===nm(st)}}})();
 const KEY='kolbenstein-jupiter-v1';
-const DEF={pin:'jwicjup',showVid:true,showSol:false,markHs:false,seq:true,minutes:55,vid:{},testMh:false};
+const DEF={pin:'h1:da682a18bd0cad648e8b3d34ea9ebcafe62423bc13d8e5f4c185fe85022605d3',showVid:true,showSol:false,markHs:false,seq:true,minutes:55,vid:{},testMh:false};
 /* ---------- Spielstände (Kürzel, nur auf diesem Gerät) ---------- */
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const PKEY=KEY+'-spieler',PPRE=KEY+'-p-';
 let S=LS.get(KEY);
-if(!S||!S.set)S={set:{},prog:{}};S.set=Object.assign(JSON.parse(JSON.stringify(DEF)),S.set);if(S.set.pin==='1234'||S.set.pin==='jupiter42')S.set.pin='jwicjup';
+if(!S||!S.set)S={set:{},prog:{}};S.set=Object.assign(JSON.parse(JSON.stringify(DEF)),S.set);if(!/^h1:/.test(S.set.pin))S.set.pin=DEF.pin;
 const LEGACY=S.prog&&Object.keys(S.prog).some(k=>!['err','hint','pts'].includes(k)||Object.keys(S.prog[k]||{}).length)?S.prog:null;
 S.prog={};
 let PI=LS.get(PKEY);if(!PI||!Array.isArray(PI.list))PI={cur:null,list:[]};
@@ -893,7 +906,7 @@ document.addEventListener('click',e=>{
   if(ok){P().mmq=P().mmq||{};P().mmq[id]=1;save();box.outerHTML='<div class="mmq ok"><h3>Kontrollfragen zum Versuch</h3><p class="fwdone">✓ Alle Kontrollfragen richtig.</p></div>';const d=document.querySelector('[data-mmdone="'+id+'"]');if(d)mmDim(d,id)}
   else{m.textContent='Noch nicht alles richtig (rot markiert). Schaut euch euren Versuch noch einmal genau an.';m.style.color='#b3261e'}return}
  const ml=e.target.closest('[data-mml]');if(ml){const id=ml.dataset.mml,box=ml.closest('[data-mmlbox]'),pw=box.querySelector('[data-mmlpw]'),m=box.querySelector('.mmlmsg');
-  if(pw.value===S.set.pin){P().mmL=P().mmL||{};P().mmL[id]=1;save();box.outerHTML='<div class="mml ok"><p class="fwdone">👩‍🏫 ✓ Von der Lehrkraft bestätigt.</p></div>';const d=document.querySelector('[data-mmdone="'+id+'"]');if(d)mmDim(d,id)}
+  if(LP.ok(pw.value,S.set.pin)){P().mmL=P().mmL||{};P().mmL[id]=1;save();box.outerHTML='<div class="mml ok"><p class="fwdone">👩‍🏫 ✓ Von der Lehrkraft bestätigt.</p></div>';const d=document.querySelector('[data-mmdone="'+id+'"]');if(d)mmDim(d,id)}
   else{pw.value='';m.textContent='Falsches Passwort. Nur die Lehrkraft kann bestätigen.';m.style.color='#b3261e'}return}
  const jl=e.target.closest('[data-jt]');if(jl&&jl.dataset.jt!=='les'&&jl.dataset.jt!=='mit'){const w=jl.closest('[data-st]');if(w&&mmLock(w.dataset.st)){JTAB={id:w.dataset.st,t:'mit'};w.querySelectorAll('.jtab').forEach(x=>x.classList.toggle('on',x.dataset.jt==='mit'));w.querySelectorAll('.jpane').forEach(x=>x.hidden=x.dataset.p!=='mit');const n=w.querySelector('.mmpflicht');if(n){n.classList.remove('blink');void n.offsetWidth;n.classList.add('blink')}w.querySelector('.jtabs').scrollIntoView({behavior:'smooth',block:'start'});return}}
  const jt=e.target.closest('[data-jt]');if(jt){const w=jt.closest('[data-st]');if(w){JTAB={id:w.dataset.st,t:jt.dataset.jt};w.querySelectorAll('.jtab').forEach(x=>x.classList.toggle('on',x.dataset.jt===jt.dataset.jt));w.querySelectorAll('.jpane').forEach(x=>x.hidden=x.dataset.p!==jt.dataset.jt);w.querySelector('.jtabs').scrollIntoView({behavior:'smooth',block:'start'})}return}
@@ -925,7 +938,7 @@ $('roombtn').onclick=()=>{if(room()==='sternwarte'){if(S.set.seq&&!r1Done())retu
 /* ---------- Lehrkraft ---------- */
 let unlocked=false;
 const ROWS=[['intro','Einstieg (Brief gelesen)'],...ST.map((s,i)=>[s.id,(i+1)+'. '+s.name]),['test','Astronauten-Prüfung (einmalig)'],['fin','Finale: Missionsentscheidung']];
-function pinTry(){if($('pin').value===S.set.pin){unlocked=true;panel()}else $('pinmsg').textContent='Falsches Passwort.'}
+function pinTry(){if(LP.ok($('pin').value,S.set.pin)){unlocked=true;panel()}else $('pinmsg').textContent='Falsches Passwort.'}
 function solText(t){if(t.t==='mc')return t.o[t.a];if(t.t==='multi')return t.a.map(j=>t.o[j]).join(' · ');if(t.t==='order')return t.a.map(j=>t.o[j]).join(' → ');if(t.t==='pick')return 'offen – jede Wahl zählt, Begründung in der Sicherung besprechen';return String(t.a).replace('.',',')+' '+t.u+(t.lo?' (akzeptiert: '+t.lo+'–'+t.hi+')':'')}
 function panel(){
  const b=$('box');$('ov').classList.add('on');
@@ -954,7 +967,7 @@ $('box').addEventListener('click',e=>{
  if(t.id==='reset'){S.prog={err:{},hint:{},pts:{}};save();render();closeOv();return}
  if(t.id==='setmin'){S.set.minutes=Math.max(1,parseInt($('mins').value)||55);save();tick();panel();return}
  if(t.id==='setvid'){document.querySelectorAll('[data-vid]').forEach(i=>{S.set.vid[i.dataset.vid]=i.value.trim()});save();$('vidok').textContent='Gespeichert.';return}
- if(t.id==='setpin'){const v=$('newpin').value.trim();if(v.length>=3){S.set.pin=v;save();$('pinsaved').textContent='Gespeichert.'}else $('pinsaved').textContent='Mindestens 3 Zeichen.'}
+ if(t.id==='setpin'){const v=$('newpin').value.trim();if(v.length>=3){S.set.pin=LP.h(v);save();$('pinsaved').textContent='Gespeichert.'}else $('pinsaved').textContent='Mindestens 3 Zeichen.'}
 });
 $('box').addEventListener('change',e=>{const t=e.target;if(t.dataset.t&&t.closest('.panel')){S.set[t.dataset.t]=t.checked;save();render()}});
 

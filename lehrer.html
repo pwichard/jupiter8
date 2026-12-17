@@ -109,7 +109,7 @@ function renderAnt(){const el=$('antw');if(!el)return;const u=live.filter(r=>r.u
  if(!u.length){el.innerHTML='<p class="small">Noch keine Antworten in eigenen Worten.</p>';return}
  el.innerHTML=AQ.map(([id,q])=>{const l=u.filter(r=>r.ant[id]);if(!l.length)return '';return '<details><summary><b>'+esc(q)+'</b> ('+l.length+')</summary><ul>'+l.map(r=>'<li><b>Nr. '+r.nr+':</b> '+esc(r.ant[id].t)+(r.ant[id].r?' <span class="small">('+String(r.ant[id].r).split('').map(c=>RF[c]||'').join('')+')</span>':' <span class="small">(noch nicht bewertet)</span>')+'</li>').join('')+'</ul></details>'}).join('')}
 function setLive(s,t){$('dot').className='dot '+s;$('livet').textContent=t}
-async function load(){if(!key)return;try{const r=await fetch(API+'?key='+encodeURIComponent(key),{cache:'no-store'});const t=await r.text();let d;try{d=JSON.parse(t)}catch(e){d=null}
+async function load(){if(!key)return;try{const r=await fetch(API+'?key='+encodeURIComponent(key)+'&spiel=jupiter',{cache:'no-store'});const t=await r.text();let d;try{d=JSON.parse(t)}catch(e){d=null}
   if(!Array.isArray(d)){if(!lastOk){key='';showLock('Der Schlüssel stimmt nicht.')}return}
   live=d.filter(x=>x&&x.nr).map(x=>({nr:+x.nr,pin:String(x.pin||''),used:!!x.used,ids:Array.isArray(x.ids)?x.ids.filter(i=>CN[i]):[],pts:+x.pts||0,min:+x.min||0,t:+x.t||0,ant:(x.ant&&typeof x.ant==='object')?x.ant:{}}));
   renderAnt();lastOk=Date.now();setLive('on','live, zuletzt '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'}));render()}
@@ -121,7 +121,7 @@ $('out').onclick=()=>{key='';live=[];render();showLock('')};
 $('tb').addEventListener('click',async e=>{const b=e.target.closest('[data-frei]');if(!b)return;const nr=+b.dataset.frei;
  if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Stand löschen?';setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.textContent='Freigeben'}},4000);return}
  b.disabled=true;b.textContent='wird freigegeben …';
- try{await fetch(API,{method:'POST',mode:'no-cors',body:JSON.stringify({a:'frei',nr,key})})}catch(x){}
+ try{await fetch(API,{method:'POST',mode:'no-cors',body:JSON.stringify({a:'frei',nr,key,spiel:'jupiter'})})}catch(x){}
  setTimeout(load,2500)});
 $('reload').onclick=load;$('alle').onchange=render;$('print').onclick=()=>window.print();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){hidAt=Date.now();return}
